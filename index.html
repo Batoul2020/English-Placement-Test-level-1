@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test 1 — Grammar Correction | Annotation English Skills</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161b25;
+    --border: #252d3d;
+    --accent: #00c8a0;
+    --accent2: #f5a623;
+    --text: #d8e0ed;
+    --muted: #6b7a99;
+    --wrong: #e05c6b;
+    --correct: #00c8a0;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .header {
+    max-width: 780px;
+    margin: 0 auto 3rem;
+    border-left: 3px solid var(--accent);
+    padding-left: 1.5rem;
+  }
+
+  .header .tag {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .header h1 {
+    font-size: 1.7rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .header p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .stats {
+    max-width: 780px;
+    margin: 0 auto 2.5rem;
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+
+  .stat span { color: var(--accent2); }
+
+  .questions { max-width: 780px; margin: 0 auto; }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    transition: border-color 0.2s;
+  }
+
+  .q-card:hover { border-color: #3a4560; }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .q-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--bg);
+    background: var(--accent);
+    padding: 0.25rem 0.55rem;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+
+  .q-focus {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+    opacity: 0.8;
+  }
+
+  .sentence-block {
+    background: #0a0c12;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--wrong);
+    border-radius: 4px;
+    padding: 0.9rem 1.1rem;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: #c8d0e0;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  .q-card label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    font-family: var(--mono);
+  }
+
+  .answer-input {
+    width: 100%;
+    background: #0a0c12;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--text);
+    resize: vertical;
+    min-height: 56px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .answer-input:focus { border-color: var(--accent); }
+  .answer-input.correct { border-color: var(--correct); background: rgba(0,200,160,0.05); }
+  .answer-input.incorrect { border-color: var(--wrong); background: rgba(224,92,107,0.05); }
+
+  .check-btn {
+    margin-top: 0.75rem;
+    padding: 0.45rem 1rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .check-btn:hover { background: var(--accent); color: var(--bg); }
+
+  .feedback {
+    display: none;
+    margin-top: 1rem;
+    padding: 1rem 1.1rem;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    border: 1px solid var(--border);
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct-fb { border-color: var(--correct); background: rgba(0,200,160,0.06); }
+  .feedback.incorrect-fb { border-color: var(--wrong); background: rgba(224,92,107,0.06); }
+
+  .feedback .fb-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.4rem;
+  }
+
+  .feedback.correct-fb .fb-label { color: var(--correct); }
+  .feedback.incorrect-fb .fb-label { color: var(--wrong); }
+
+  .feedback .answer-text {
+    font-family: var(--mono);
+    color: var(--correct);
+    margin-bottom: 0.5rem;
+  }
+
+  .feedback .explanation { color: var(--muted); }
+
+  .footer-bar {
+    max-width: 780px;
+    margin: 2.5rem auto 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .score-display {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .score-display span { color: var(--accent); font-size: 1.1rem; }
+
+  .btn-primary {
+    padding: 0.6rem 1.5rem;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-secondary {
+    padding: 0.6rem 1.2rem;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-secondary:hover { border-color: var(--muted); color: var(--text); }
+
+  .progress-bar {
+    max-width: 780px;
+    margin: 0 auto 2rem;
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  @media (max-width: 500px) {
+    .header h1 { font-size: 1.3rem; }
+    .sentence-block, .answer-input { font-size: 0.78rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tag">Annotation Skills — Test 1 of 2</div>
+  <h1>Grammar Correction<br><span style="color:var(--accent)">High Precision</span></h1>
+  <p>Each sentence contains one realistic error. Correct it precisely — punctuation, tense, word choice, or clarity. These are the kinds of errors you will spot and fix in real annotation work.</p>
+</div>
+
+<div class="stats">
+  <div class="stat">Questions <span>10</span></div>
+  <div class="stat">Type <span>Grammar / Precision</span></div>
+  <div class="stat">Level <span>Annotation-grade</span></div>
+</div>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="questions" id="questionsContainer"></div>
+
+<div class="footer-bar">
+  <div class="score-display">Score: <span id="scoreVal">0</span> / <span id="totalVal">10</span></div>
+  <div style="display:flex;gap:0.75rem">
+    <button class="btn-secondary" onclick="resetTest()">Reset</button>
+    <button class="btn-primary" onclick="checkAll()">Check All</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    sentence: "The model has been trained on large amount of data, which improve its accuracy significantly.",
+    answer: "The model has been trained on a large amount of data, which improves its accuracy significantly.",
+    focus: "article + subject-verb agreement",
+    explanation: "Missing article 'a' before 'large amount', and 'which' refers to a singular noun phrase, so 'improve' must be 'improves'."
+  },
+  {
+    sentence: "Please review each response careful and flag any that contains harmful content.",
+    answer: "Please review each response carefully and flag any that contain harmful content.",
+    focus: "adverb form + verb agreement",
+    explanation: "'Careful' is an adjective; the adverb 'carefully' is needed here. Also, 'any that contain' is correct — 'any' used with a plural sense takes a plural verb."
+  },
+  {
+    sentence: "The annotator's job are to label data accurately and consistently.",
+    answer: "The annotator's job is to label data accurately and consistently.",
+    focus: "subject-verb agreement",
+    explanation: "The subject is 'job' (singular), so the verb must be 'is', not 'are'."
+  },
+  {
+    sentence: "Before submitting your annotations, you should double-checked all edge cases.",
+    answer: "Before submitting your annotations, you should double-check all edge cases.",
+    focus: "modal + base verb form",
+    explanation: "After a modal verb like 'should', the base form of the verb is required. 'double-checked' must become 'double-check'."
+  },
+  {
+    sentence: "The dataset was collected from various sources, however it has not been validated yet.",
+    answer: "The dataset was collected from various sources; however, it has not been validated yet.",
+    focus: "punctuation — conjunctive adverb",
+    explanation: "'However' is a conjunctive adverb connecting two independent clauses. A semicolon is needed before it, and a comma after it."
+  },
+  {
+    sentence: "Each of the model's output were reviewed by a senior annotator before approval.",
+    answer: "Each of the model's outputs was reviewed by a senior annotator before approval.",
+    focus: "subject-verb agreement + noun form",
+    explanation: "'Each' is always singular and takes a singular verb ('was'). 'Output' is countable here, so 'outputs' is the correct plural."
+  },
+  {
+    sentence: "The instructions states that annotators must not skip ambiguous examples.",
+    answer: "The instructions state that annotators must not skip ambiguous examples.",
+    focus: "subject-verb agreement",
+    explanation: "'Instructions' is plural, so the verb must be 'state', not 'states'."
+  },
+  {
+    sentence: "She has been working on this annotation project since three months.",
+    answer: "She has been working on this annotation project for three months.",
+    focus: "preposition usage",
+    explanation: "'Since' is used with a specific point in time (e.g., since March). 'For' is used with a duration of time (e.g., for three months)."
+  },
+  {
+    sentence: "All responses that is flagged as inappropriate will be removed from the training set.",
+    answer: "All responses that are flagged as inappropriate will be removed from the training set.",
+    focus: "relative clause verb agreement",
+    explanation: "'All responses' is plural. The relative clause 'that are flagged' must use a plural verb to agree with its antecedent."
+  },
+  {
+    sentence: "The task required annotators to evaluated tone, intent, and factual accuracy.",
+    answer: "The task required annotators to evaluate tone, intent, and factual accuracy.",
+    focus: "infinitive form",
+    explanation: "After 'required … to', the bare infinitive (base form) is needed. 'Evaluated' is a past tense/past participle form; the correct form is 'evaluate'."
+  }
+];
+
+let userAnswers = new Array(questions.length).fill("");
+let checked = new Array(questions.length).fill(false);
+
+function normalize(str) {
+  return str.trim().replace(/\s+/g, ' ').toLowerCase().replace(/[""'']/g, '"').replace(/[–—]/g, '-');
+}
+
+function buildQuestions() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `card-${i}`;
+    card.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">Q${i+1}</span>
+        <span class="q-focus">${q.focus}</span>
+      </div>
+      <div class="sentence-block">${q.sentence}</div>
+      <label>Your corrected sentence:</label>
+      <textarea class="answer-input" id="input-${i}" placeholder="Type your correction here..." oninput="updateAnswer(${i}, this.value)">${userAnswers[i]}</textarea>
+      <button class="check-btn" onclick="checkOne(${i})">Check ↵</button>
+      <div class="feedback" id="feedback-${i}"></div>
+    `;
+    container.appendChild(card);
+  });
+  updateProgress();
+}
+
+function updateAnswer(i, val) {
+  userAnswers[i] = val;
+  checked[i] = false;
+  const input = document.getElementById(`input-${i}`);
+  input.classList.remove('correct', 'incorrect');
+  document.getElementById(`feedback-${i}`).classList.remove('show', 'correct-fb', 'incorrect-fb');
+  updateProgress();
+}
+
+function checkOne(i) {
+  const q = questions[i];
+  const userVal = userAnswers[i].trim();
+  if (!userVal) return;
+  const isCorrect = normalize(userVal) === normalize(q.answer);
+  checked[i] = true;
+
+  const input = document.getElementById(`input-${i}`);
+  input.classList.toggle('correct', isCorrect);
+  input.classList.toggle('incorrect', !isCorrect);
+
+  const fb = document.getElementById(`feedback-${i}`);
+  fb.className = `feedback show ${isCorrect ? 'correct-fb' : 'incorrect-fb'}`;
+  fb.innerHTML = `
+    <div class="fb-label">${isCorrect ? '✓ Correct' : '✗ Needs Revision'}</div>
+    <div class="answer-text">✔ ${q.answer}</div>
+    <div class="explanation">${q.explanation}</div>
+  `;
+
+  updateScore();
+  updateProgress();
+}
+
+function checkAll() {
+  questions.forEach((_, i) => checkOne(i));
+}
+
+function updateScore() {
+  let score = 0;
+  questions.forEach((q, i) => {
+    if (checked[i] && normalize(userAnswers[i]) === normalize(q.answer)) score++;
+  });
+  document.getElementById('scoreVal').textContent = score;
+}
+
+function updateProgress() {
+  const filled = userAnswers.filter(a => a.trim().length > 0).length;
+  document.getElementById('progressFill').style.width = `${(filled / questions.length) * 100}%`;
+}
+
+function resetTest() {
+  userAnswers = new Array(questions.length).fill("");
+  checked = new Array(questions.length).fill(false);
+  document.getElementById('scoreVal').textContent = '0';
+  buildQuestions();
+}
+
+document.getElementById('totalVal').textContent = questions.length;
+buildQuestions();
+</script>
+</body>
+</html>
